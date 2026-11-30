@@ -54,8 +54,8 @@ func run() error {
 	for _, p := range parts {
 		name[p.body] = p.name
 	}
-	fmt.Fprintf(os.Stderr, "pieces: %d, document bodies: %d, verify: %s (trustworthy: %v)\n",
-		len(parts), len(report.Bodies), report.Status, report.Trustworthy())
+	fmt.Fprintf(os.Stderr, "pieces: %d, document bodies: %d, verify: %s (passed: %v)\n",
+		len(parts), len(report.Bodies), report.Status, report.Passed())
 	for _, p := range parts {
 		box, err := p.body.Bounds()
 		if err != nil {
@@ -255,7 +255,7 @@ func extrude(ctx context.Context, w *sketch.World, doc *decad.Document, h float6
 	if profile == nil {
 		return nil, fmt.Errorf("sketch produced no closed region")
 	}
-	return doc.Extrude(s, profile, decad.Distance{D: units.Millimeters(h), Dir: decad.Along})
+	return decad.Extrude(doc, s, profile, decad.Distance{D: units.Millimeters(h), Dir: decad.Along}).Do(ctx)
 }
 
 // widest picks the region that encloses the others: the one with the most
@@ -287,7 +287,7 @@ func seat(ctx context.Context, b *decad.Body, tilt, spin, x, y, rest float64) (*
 		return nil, err
 	}
 
-	mesh, err := b.TessellateContext(ctx, units.Millimeters(0.02))
+	mesh, err := b.Tessellate(ctx, units.Millimeters(0.02))
 	if err != nil {
 		return nil, fmt.Errorf("failed to tessellate for seating: %w", err)
 	}
@@ -306,7 +306,7 @@ func seat(ctx context.Context, b *decad.Body, tilt, spin, x, y, rest float64) (*
 	if err != nil {
 		return nil, fmt.Errorf("failed to compose placement: %w", err)
 	}
-	placed, err := b.Placed(all)
+	placed, err := decad.Transform(b, all).Do(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to place body: %w", err)
 	}
@@ -332,7 +332,7 @@ func rotation(tilt, spin float64) (r3.Transform, error) {
 func render(ctx context.Context, parts []piece, out string, width, height int) error {
 	models := make([]solidlens.Model, 0, len(parts))
 	for _, p := range parts {
-		mesh, err := p.body.TessellateContext(ctx, units.Millimeters(0.1))
+		mesh, err := p.body.Tessellate(ctx, units.Millimeters(0.1))
 		if err != nil {
 			return fmt.Errorf("failed to tessellate: %w", err)
 		}
