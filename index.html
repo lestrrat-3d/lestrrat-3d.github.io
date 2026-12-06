@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lestrrat-3d — a Go toolchain for CAD</title>
-<meta name="description" content="Go tools for repeatable CAD models: dimensioned sketches, 3D modeling, geometry checks, STL and OBJ export, rendering, and animation.">
+<meta name="description" content="Go tools for repeatable CAD models: dimensioned sketches, 3D modeling, geometry checks, STEP, STL and OBJ export, rendering, and animation.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230b1020'/><path d='M8 2.5 13 5.4v5.2L8 13.5 3 10.6V5.4z' fill='none' stroke='%235ad1e6' stroke-width='1.2'/><path d='M3 5.4 8 8.3l5-2.9M8 8.3v5.2' fill='none' stroke='%235ad1e6' stroke-width='1.2'/></svg>">
 </head>
@@ -85,8 +85,8 @@
         the app's result.
       </p>
       <p class="section-lede">
-        <a href="#decad">decad</a> writes a body as STL or OBJ when a mesh file
-        is needed. <a href="#solidlens">solidlens</a> renders its mesh directly
+        <a href="#decad">decad</a> exports bodies as STEP, STL or OBJ.
+        <a href="#solidlens">solidlens</a> renders its mesh directly
         to a PNG for visual inspection. To show an assembly moving or a part
         changing shape, <a href="#kinetograph">kinetograph</a> animates decad
         bodies and uses solidlens to render numbered PNG frames.
@@ -133,7 +133,7 @@
       <div class="workflow-output">
         <strong>Keep the code; use the model and its steps</strong>
         <span class="workflow-targets">
-          <span>CAD app</span><span>STL / OBJ</span><span>solidlens PNG</span><span>kinetograph frames</span>
+          <span>CAD app</span><span>STEP / STL / OBJ</span><span>solidlens PNG</span><span>kinetograph frames</span>
         </span>
       </div>
     </figure>
@@ -330,7 +330,7 @@ fmt.Println(&quot;DOF:&quot;, res.DOF, &quot;profiles:&quot;, len(s.Profiles()))
           of the motion reported as clear, colliding or undecided. The <code>dynamics</code>
           package simulates rigid bodies under gravity, impact and friction.</li>
         <li><strong>Export meshes:</strong> tessellate a body at a chosen tolerance and
-          write STL or OBJ through <code>decad/export</code>.</li>
+          write STEP, STL or OBJ through <a href="https://github.com/lestrrat-3d/decad#assemblies-and-export"><code>decad/export</code></a>.</li>
       </ul>
       <p>The following continues the sketch example with a 100 × 60 mm profile and a 10 mm extrusion.</p>
       <pre><code>doc := decad.New()
@@ -486,7 +486,7 @@ fmt.Println(report.Status, report.Passed())</code></pre>
             across the floor.</figcaption>
         </figure>
       </div>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">writes STL, OBJ</span><span class="chip">depends on sketch, r3, units</span></p>
+      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">writes STEP, STL, OBJ</span><span class="chip">depends on sketch, r3, units</span></p>
     </div>
   </article>
 
@@ -516,6 +516,13 @@ fmt.Println(report.Status, report.Passed())</code></pre>
         <img src="https://raw.githubusercontent.com/lestrrat-3d/solidlens/main/docs/images/forms.png"
              alt="A pink sphere, green block, and blue faceted cone" loading="lazy">
       </figure>
+      <figure class="gallery">
+        <img src="https://raw.githubusercontent.com/lestrrat-3d/solidlens/main/docs/images/depth-of-field-sharp.png"
+             alt="Six spheres receding from the camera, all sharp" loading="lazy">
+        <img src="https://raw.githubusercontent.com/lestrrat-3d/solidlens/main/docs/images/depth-of-field-bokeh.png"
+             alt="The same spheres with the middle sphere sharp and the near and far spheres blurred" loading="lazy">
+        <figcaption><a href="https://github.com/lestrrat-3d/solidlens#depth-of-field">Depth of field</a> keeps the middle sphere sharp while blurring spheres nearer and farther away.</figcaption>
+      </figure>
       <p class="meta"><span class="chip chip-go">Go</span><span class="chip">reads STL, 3MF, OBJ</span></p>
     </div>
   </article>
@@ -525,6 +532,7 @@ fmt.Println(report.Status, report.Passed())</code></pre>
       <video controls loop playsinline preload="none" poster="kinetograph-poster.png"
              aria-label="Two pins drop into a drilled plate as a ring rises and turns, while the camera circles the assembly"
              width="640" height="480">
+        <source src="kinetograph-demo.webm" type="video/webm">
         <source src="kinetograph-demo.mp4" type="video/mp4">
         <a href="https://github.com/lestrrat-3d/kinetograph/blob/main/docs/images/hero.gif">Watch the animation</a>
       </video>
@@ -532,6 +540,7 @@ fmt.Println(report.Status, report.Passed())</code></pre>
     <div class="card-body">
       <h3><a href="https://github.com/lestrrat-3d/kinetograph">kinetograph</a> <span class="badge">work in progress</span></h3>
       <p class="tagline">Animate CAD bodies, cameras, and lights from Go.</p>
+      <p>The site demo is six seconds at 640 × 480 and 15 fps. <a href="https://github.com/lestrrat-3d/kinetograph/blob/main/docs/images/hero.gif">Watch the GIF</a>.</p>
       <p>
         Kinetograph places <a href="#decad">decad</a> bodies on a joint rig and changes
         their positions over time. Keyframed channels control rotations, slides, camera
@@ -541,6 +550,7 @@ fmt.Println(report.Status, report.Passed())</code></pre>
       </p>
       <pre><code>cd _clips/demo &amp;&amp; go run . -out out
 ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp4</code></pre>
+      <p>The <a href="https://github.com/lestrrat-3d/kinetograph/tree/main/_clips/demo">source recipe</a> defaults to 4.5 seconds at 960 × 720 and 24 fps.</p>
       <p class="meta"><span class="chip chip-go">Go</span><span class="chip">renders PNG sequences</span></p>
     </div>
   </article>
@@ -562,6 +572,19 @@ ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp
 <section class="wrap section">
   <h2>Built on the stack</h2>
 
+  <article class="card card-wide" id="decad-viewer">
+    <figure class="card-figure" style="--plate:#0d1935">
+      <img src="images/decad-viewer.png" alt="The offline decad viewer displaying a plate with a hole" loading="lazy" width="1200" height="800">
+    </figure>
+    <div class="card-body">
+      <h3><a href="https://github.com/lestrrat-3d/decad-viewer">decad-viewer</a></h3>
+      <p class="tagline">Inspect decad bodies in a browser.</p>
+      <p>Open local DCS files and STEP files written by decad, inspect sections and measurements, and explode assemblies. Nested STEP assemblies are refused. Display meshes use the sender's fixed facets; their measurements describe the displayed mesh.</p>
+      <p><a href="https://github.com/lestrrat-3d/decad-viewer#offline-single-file-viewer">Build the offline viewer</a> with Go using <code>go run ./cmd/decad-viewer-build</code>. The file needs WebGL2 and <code>DecompressionStream</code>; it starts empty and has no server startup bodies, sample scenes, or remote control.</p>
+      <p>SpaceMouse uses WebHID in Chromium and needs a secure context. Physical hardware has not been tested for this site; the viewer documentation says hardware use through <code>file://</code> has not been tested.</p>
+    </div>
+  </article>
+
   <article class="card card-wide" id="decad-gallery">
     <figure class="card-figure" style="--plate:#eaeff7">
       <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/docs/images/gallery.png"
@@ -578,6 +601,13 @@ ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp
         construction requirement to a <a href="#sketch">sketch</a> or <a href="#decad">decad</a>
         operation, with a geometry check at each boundary.
       </p>
+      <p>The <a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models">model index</a> lists build status. The planetary gearbox and one-way clutch have been built and tested; the torsion spring and hip-roof corner below are CAD renders marked “Not built yet.”</p>
+      <div class="gallery feature-gallery" role="group" aria-label="Gallery model examples">
+        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/planetarygearbox/images/index.png" alt="Cut-open two-stage planetary gearbox" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/planetarygearbox">Planetary gearbox</a> · Built</figcaption></figure>
+        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/onewayclutch/images/index.png" alt="One-way clutch cut open to show pawls and ring teeth" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/onewayclutch">One-way clutch</a> · Built</figcaption></figure>
+        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/torsionspring/images/index.png" alt="Round-wire coil with two straight legs" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/torsionspring">Torsion spring</a> · Not built yet</figcaption></figure>
+        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/yosemunecross/images/index.png" alt="Timber hip roof with cross-shaped eaves beams" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/yosemunecross">Hip-roof corner</a> · Not built yet</figcaption></figure>
+      </div>
       <p class="meta"><span class="chip chip-go">Go</span><span class="chip">depends on decad</span></p>
     </div>
   </article>
@@ -608,6 +638,7 @@ ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp
         The add-in translates the models in <a href="#decad-gallery">decad gallery</a>,
         and those images are renders of the same models.
       </p>
+      <p><a href="https://github.com/lestrrat-3d/fusion-addins#install-an-add-in">fusion-addins</a> lists generated Fusion add-ins and installation instructions.</p>
       <p class="meta"><span class="chip chip-py">Python</span><span class="chip">Fusion 360 add-in</span></p>
     </div>
   </article>
