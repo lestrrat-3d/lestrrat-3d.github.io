@@ -329,8 +329,9 @@ fmt.Println(&quot;DOF:&quot;, res.DOF, &quot;profiles:&quot;, len(s.Profiles()))
           linked joint path, including closed loops such as a four-bar, and get each interval
           of the motion reported as clear, colliding or undecided. The <code>dynamics</code>
           package simulates rigid bodies under gravity, impact and friction.</li>
-        <li><strong>Export meshes:</strong> tessellate a body at a chosen tolerance and
-          write STEP, STL or OBJ through <a href="https://github.com/lestrrat-3d/decad#assemblies-and-export"><code>decad/export</code></a>.</li>
+        <li><strong>Export bodies:</strong> write tessellated STL or OBJ meshes through
+          <a href="https://github.com/lestrrat-3d/decad#assemblies-and-export"><code>decad/export</code></a>.
+          STEP export keeps supported analytic faces and uses facets for other boundaries.</li>
       </ul>
       <p>The following continues the sketch example with a 100 × 60 mm profile and a 10 mm extrusion.</p>
       <pre><code>doc := decad.New()
