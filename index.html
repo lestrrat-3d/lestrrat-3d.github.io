@@ -253,17 +253,23 @@ n := spin.ApplyDir(nrm)  // a DIRECTION: rotated only</code></pre>
       </ul>
       <pre><code>w := sketch.NewWorld()
 s, err := w.CreateSketch(w.XY())
-
-a, b, d := s.CreatePoint(0, 0), s.CreatePoint(18, 2), s.CreatePoint(1, 13)
-ab, ad := s.CreateLine(a, b), s.CreateLine(a, d)
-s.Fix(a)                                    // ground one corner
-s.AddConstraint(sketch.NewHorizontal(ab), sketch.NewVertical(ad))
-
-width := sketch.NewDistance(a, b, 20)       // a driving dimension
-s.AddConstraint(width)
-
-res, err := s.Solve(ctx)                    // res.DOF == 0: fully constrained
-width.Set(35)                               // re-solve and the geometry follows</code></pre>
+if err != nil { panic(err) }
+a, b := s.CreatePoint(0, 0), s.CreatePoint(80, 0)
+c, d := s.CreatePoint(80, 60), s.CreatePoint(0, 60)
+ab, bc := s.CreateLine(a, b), s.CreateLine(b, c)
+dc, ad := s.CreateLine(d, c), s.CreateLine(a, d)
+s.Fix(a)
+s.AddConstraint(sketch.NewHorizontal(ab), sketch.NewHorizontal(dc),
+    sketch.NewVertical(bc), sketch.NewVertical(ad))
+width := sketch.NewDistance(a, b, 80)
+s.AddConstraint(width, sketch.NewDistance(a, d, 60))
+res, err := s.Solve(ctx)
+if err != nil { panic(err) }
+fmt.Println(&quot;DOF:&quot;, res.DOF)
+width.Set(100)
+res, err = s.Solve(ctx)
+if err != nil { panic(err) }
+fmt.Println(&quot;DOF:&quot;, res.DOF, &quot;profiles:&quot;, len(s.Profiles()))</code></pre>
       <figure class="gallery" aria-label="sketch examples">
         <img src="https://raw.githubusercontent.com/lestrrat-3d/sketch/main/docs/images/quickstart.svg"
              alt="A grounded rectangle with width and height dimensions and constraint markers"
@@ -326,16 +332,17 @@ width.Set(35)                               // re-solve and the geometry follows
         <li><strong>Export meshes:</strong> tessellate a body at a chosen tolerance and
           write STL or OBJ through <code>decad/export</code>.</li>
       </ul>
+      <p>The following continues the sketch example with a 100 × 60 mm profile and a 10 mm extrusion.</p>
       <pre><code>doc := decad.New()
-body, err := doc.Extrude(s, s.Profiles()[0],
-    decad.Distance{D: units.Millimeters(10), Dir: decad.Along})
-
+body, err := decad.Extrude(doc, s, s.Profiles()[0],
+    decad.Distance{D: units.Millimeters(10), Dir: decad.Along}).Do(ctx)
+if err != nil { panic(err) }
 vol, err := body.Volume()
-fmt.Println(vol.Value, vol.Exactness)       // 60000 mm^3 Exact
-
-report, err := doc.Verify(ctx)              // solidity, quantities, interference
-fmt.Println(report.Status, report.Trustworthy())
-// Sound true</code></pre>
+if err != nil { panic(err) }
+fmt.Println(vol.Value, vol.Exactness)
+report, err := doc.Verify(ctx)
+if err != nil { panic(err) }
+fmt.Println(report.Status, report.Passed())</code></pre>
       <div class="gallery feature-gallery" role="group" aria-label="decad feature gallery">
         <figure class="feature">
           <picture>
@@ -430,7 +437,7 @@ fmt.Println(report.Status, report.Trustworthy())
         <figure class="feature">
           <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/verify.png"
                alt="A round pin inside a larger bore with clearance all around" loading="lazy" width="1280" height="960">
-          <figcaption><strong>Verify</strong> checks fits and proves clearance between bodies.</figcaption>
+          <figcaption><strong>Verify</strong> checks the requested fit between bodies and can return an undecided result.</figcaption>
         </figure>
         <figure class="feature">
           <picture>
@@ -444,29 +451,37 @@ fmt.Println(report.Status, report.Trustworthy())
       </div>
       <div class="gallery feature-gallery" role="group" aria-label="decad motion and collision gallery">
         <figure class="feature">
-          <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/arm.gif"
-               alt="A two-link arm pinned to a post on a base plate folds up to a stop block, the forearm and the block flash coral, and the arm folds back"
-               loading="lazy" width="480" height="270">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="images/motion/arm.png">
+            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/arm.gif"
+                 alt="A two-link arm on a base plate beside a stop block" loading="lazy" width="480" height="270">
+          </picture>
           <figcaption><strong>Folding arm</strong> moves to the last pose the linkage check proves clear,
             just short of the stop block.</figcaption>
         </figure>
         <figure class="feature">
-          <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/rocker.gif"
-               alt="A crank drives a pinned four-bar linkage until the follower reaches a stop block, the follower and the block flash coral, and the crank turns back"
-               loading="lazy" width="480" height="270">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="images/motion/rocker.png">
+            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/rocker.gif"
+                 alt="A pinned four-bar linkage on a base plate beside a stop block" loading="lazy" width="480" height="270">
+          </picture>
           <figcaption><strong>Crank-rocker</strong> shows the same check on a closed four-bar loop.</figcaption>
         </figure>
         <figure class="feature">
-          <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/tumble.gif"
-               alt="Spinning boxes, a hexagonal prism, a wedge and a tetrahedron drop into a tray and settle"
-               loading="lazy" width="480" height="270">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="images/motion/tumble.png">
+            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/tumble.gif"
+                 alt="Boxes, a hexagonal prism, a wedge and a tetrahedron in a tray" loading="lazy" width="480" height="270">
+          </picture>
           <figcaption><strong>Tumble</strong> drops spinning solids into a tray, where each one comes to
             rest on a face.</figcaption>
         </figure>
         <figure class="feature">
-          <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/parts-bin.gif"
-               alt="Five modeled parts drop into a tray and settle while a cylinder rolls across the floor"
-               loading="lazy" width="480" height="270">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="images/motion/parts-bin.png">
+            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/parts-bin.gif"
+                 alt="Five modeled parts and a cylinder in a tray" loading="lazy" width="480" height="270">
+          </picture>
           <figcaption><strong>Parts bin</strong> drops five modeled parts to rest while a cylinder rolls
             across the floor.</figcaption>
         </figure>
@@ -550,7 +565,7 @@ ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp
   <article class="card card-wide" id="decad-gallery">
     <figure class="card-figure" style="--plate:#eaeff7">
       <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/docs/images/gallery.png"
-           alt="A spur gear, helical gear, herringbone gear, cycloidal drive, and bevel gear pairs rendered side by side"
+           alt="DECAD GALLERY text surrounded by ornamental gears"
            loading="lazy" width="1600" height="900">
     </figure>
     <div class="card-body">
