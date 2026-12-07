@@ -1,0 +1,154 @@
+package sitecheck_test
+
+import (
+	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"golang.org/x/net/html"
+)
+
+type link struct{ source, href string }
+type page struct {
+	ids   map[string]bool
+	links []link
+	nav   []string
+}
+
+func attr(n *html.Node, name string) (string, bool) {
+	for _, a := range n.Attr {
+		if a.Key == name {
+			return a.Val, true
+		}
+	}
+	return "", false
+}
+
+func parsePage(name string, data string) (page, []string) {
+	p := page{ids: make(map[string]bool)}
+	doc, err := html.Parse(strings.NewReader(data))
+	if err != nil {
+		return p, []string{err.Error()}
+	}
+	var problems []string
+	var navCount, currentCount int
+	var walk func(*html.Node, bool)
+	walk = func(n *html.Node, inNav bool) {
+		if n.Type == html.ElementNode {
+			if id, ok := attr(n, "id"); ok {
+				if p.ids[id] {
+					problems = append(problems, "duplicate id: "+id)
+				}
+				p.ids[id] = true
+			}
+			if n.Data == "nav" {
+				inNav = true
+				navCount++
+			}
+			if n.Data == "img" {
+				if _, ok := attr(n, "alt"); !ok {
+					problems = append(problems, "image missing alt")
+				}
+			}
+			if n.Data == "a" {
+				if href, ok := attr(n, "href"); ok {
+					p.links = append(p.links, link{name, href})
+					if inNav {
+						var label strings.Builder
+						var text func(*html.Node)
+						text = func(child *html.Node) {
+							if child.Type == html.TextNode {
+								label.WriteString(child.Data)
+							}
+							for c := child.FirstChild; c != nil; c = c.NextSibling {
+								text(c)
+							}
+						}
+						text(n)
+						p.nav = append(p.nav, href+" "+strings.TrimSpace(label.String()))
+						if current, ok := attr(n, "aria-current"); ok && current == "page" {
+							currentCount++
+							if filepath.Clean(filepath.Join(filepath.Dir(name), href)) != filepath.Clean(name) {
+								problems = append(problems, "current link does not point to this page")
+							}
+						}
+					}
+				}
+			}
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			walk(c, inNav)
+		}
+	}
+	walk(doc, false)
+	if navCount != 1 {
+		problems = append(problems, fmt.Sprintf("got %d navs", navCount))
+	}
+	if currentCount != 1 {
+		problems = append(problems, fmt.Sprintf("got %d current pages", currentCount))
+	}
+	return p, problems
+}
+
+func TestSite(t *testing.T) {
+	root := filepath.Join("..", "..")
+	names, err := filepath.Glob(filepath.Join(root, "*.html"))
+	if err != nil || len(names) == 0 {
+		t.Fatalf("find pages: %v", err)
+	}
+	pages := make(map[string]page)
+	var reference []string
+	for _, name := range names {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, problems := parsePage(name, string(data))
+		for _, problem := range problems {
+			t.Errorf("%s: %s", name, problem)
+		}
+		if reference == nil {
+			reference = p.nav
+		} else if !reflect.DeepEqual(reference, p.nav) {
+			t.Errorf("%s: navigation differs", name)
+		}
+		pages[filepath.Clean(name)] = p
+	}
+	for _, p := range pages {
+		for _, l := range p.links {
+			u, err := url.Parse(l.href)
+			if err != nil {
+				t.Errorf("%s: invalid link %q", l.source, l.href)
+				continue
+			}
+			if u.IsAbs() || u.Host != "" {
+				continue
+			}
+			target := l.source
+			if u.Path != "" {
+				target = filepath.Join(filepath.Dir(l.source), filepath.FromSlash(u.Path))
+			}
+			if _, err := os.Stat(target); err != nil {
+				t.Errorf("%s: missing %q", l.source, l.href)
+				continue
+			}
+			if u.Fragment != "" {
+				dest, ok := pages[filepath.Clean(target)]
+				if !ok || !dest.ids[u.Fragment] {
+					t.Errorf("%s: missing fragment %q", l.source, l.href)
+				}
+			}
+		}
+	}
+}
+
+func TestParsePageFindsErrors(t *testing.T) {
+	_, problems := parsePage("fixture.html", `<nav><a href="x">x</a></nav><img src="x"><p id="a"></p><p id="a"></p>`)
+	if len(problems) != 3 {
+		t.Fatalf("got %d problems, want 3: %v", len(problems), problems)
+	}
+}
