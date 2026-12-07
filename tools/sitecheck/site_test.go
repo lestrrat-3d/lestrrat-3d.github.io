@@ -115,6 +115,9 @@ func checkLink(root string, l link, pages map[string]page) error {
 	} else if u.Path != "" {
 		target = filepath.Join(filepath.Dir(l.source), filepath.FromSlash(u.Path))
 	}
+	if rel, err := filepath.Rel(root, target); err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(os.PathSeparator)) {
+		return fmt.Errorf("link escapes site root: %q", l.href)
+	}
 	info, err := os.Stat(target)
 	if err != nil {
 		return fmt.Errorf("missing %q: %w", l.href, err)
@@ -198,6 +201,7 @@ func TestCheckLink(t *testing.T) {
 		{"https://lestrrat-3d.github.io/review-missing-page.html", true},
 		{"https://lestrrat-3d.github.io/../x", true},
 		{"/../x", true},
+		{"../x", true},
 		{"images/", true},
 		{"images/index.html/", true},
 		{"#present", false},
