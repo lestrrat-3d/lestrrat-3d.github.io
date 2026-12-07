@@ -94,6 +94,49 @@ func parsePage(name string, data string) (page, []string) {
 	return p, problems
 }
 
+func checkLink(root string, l link, pages map[string]page) error {
+	u, err := url.Parse(l.href)
+	if err != nil {
+		return fmt.Errorf("invalid link %q: %w", l.href, err)
+	}
+	if u.Host != "" && !strings.EqualFold(u.Hostname(), "lestrrat-3d.github.io") {
+		return nil
+	}
+	if u.IsAbs() && u.Host == "" {
+		return nil
+	}
+	target := l.source
+	if u.Host != "" || strings.HasPrefix(u.Path, "/") {
+		target = filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(u.Path, "/")))
+	} else if u.Path != "" {
+		target = filepath.Join(filepath.Dir(l.source), filepath.FromSlash(u.Path))
+	}
+	info, err := os.Stat(target)
+	if err != nil {
+		return fmt.Errorf("missing %q: %w", l.href, err)
+	}
+	if info.IsDir() {
+		target = filepath.Join(target, "index.html")
+		if _, err := os.Stat(target); err != nil {
+			return fmt.Errorf("missing index for %q: %w", l.href, err)
+		}
+	}
+	if u.Fragment != "" {
+		dest, ok := pages[filepath.Clean(target)]
+		if !ok {
+			data, err := os.ReadFile(target)
+			if err != nil {
+				return fmt.Errorf("read %q: %w", l.href, err)
+			}
+			dest, _ = parsePage(target, string(data))
+		}
+		if !dest.ids[u.Fragment] {
+			return fmt.Errorf("missing fragment %q", l.href)
+		}
+	}
+	return nil
+}
+
 func TestSite(t *testing.T) {
 	root := filepath.Join("..", "..")
 	names, err := filepath.Glob(filepath.Join(root, "*.html"))
@@ -120,29 +163,39 @@ func TestSite(t *testing.T) {
 	}
 	for _, p := range pages {
 		for _, l := range p.links {
-			u, err := url.Parse(l.href)
-			if err != nil {
-				t.Errorf("%s: invalid link %q", l.source, l.href)
-				continue
-			}
-			if u.IsAbs() || u.Host != "" {
-				continue
-			}
-			target := l.source
-			if u.Path != "" {
-				target = filepath.Join(filepath.Dir(l.source), filepath.FromSlash(u.Path))
-			}
-			if _, err := os.Stat(target); err != nil {
-				t.Errorf("%s: missing %q", l.source, l.href)
-				continue
-			}
-			if u.Fragment != "" {
-				dest, ok := pages[filepath.Clean(target)]
-				if !ok || !dest.ids[u.Fragment] {
-					t.Errorf("%s: missing fragment %q", l.source, l.href)
-				}
+			if err := checkLink(root, l, pages); err != nil {
+				t.Errorf("%s: %s", l.source, err)
 			}
 		}
+	}
+}
+
+func TestCheckLink(t *testing.T) {
+	root := t.TempDir()
+	index := filepath.Join(root, "index.html")
+	if err := os.WriteFile(index, []byte(`<p id="present">`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(root, "images"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		href      string
+		wantError bool
+	}{
+		{"https://lestrrat-3d.github.io/review-missing-page.html", true},
+		{"https://lestrrat-3d.github.io/#missing", true},
+		{"images/", true},
+		{"https://lestrrat-3d.github.io/#present", false},
+		{"/", false},
+		{"https://example.com/missing", false},
+	} {
+		t.Run(tc.href, func(t *testing.T) {
+			err := checkLink(root, link{index, tc.href}, nil)
+			if (err != nil) != tc.wantError {
+				t.Fatalf("checkLink(%q) = %v, want error %t", tc.href, err, tc.wantError)
+			}
+		})
 	}
 }
 
