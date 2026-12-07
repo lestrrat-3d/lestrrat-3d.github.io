@@ -99,14 +99,14 @@ func checkLink(root string, l link, pages map[string]page) error {
 	if err != nil {
 		return fmt.Errorf("invalid link %q: %w", l.href, err)
 	}
-	if u.Host != "" && !strings.EqualFold(u.Hostname(), "lestrrat-3d.github.io") {
-		return nil
+	if strings.EqualFold(u.Hostname(), "lestrrat-3d.github.io") {
+		return fmt.Errorf("use a relative link for %q", l.href)
 	}
-	if u.IsAbs() && u.Host == "" {
+	if u.IsAbs() || u.Host != "" {
 		return nil
 	}
 	target := l.source
-	if u.Host != "" || strings.HasPrefix(u.Path, "/") {
+	if strings.HasPrefix(u.Path, "/") {
 		target = filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(u.Path, "/")))
 	} else if u.Path != "" {
 		target = filepath.Join(filepath.Dir(l.source), filepath.FromSlash(u.Path))
@@ -117,8 +117,9 @@ func checkLink(root string, l link, pages map[string]page) error {
 	}
 	if info.IsDir() {
 		target = filepath.Join(target, "index.html")
-		if _, err := os.Stat(target); err != nil {
-			return fmt.Errorf("missing index for %q: %w", l.href, err)
+		info, err := os.Stat(target)
+		if err != nil || !info.Mode().IsRegular() {
+			return fmt.Errorf("missing regular index for %q", l.href)
 		}
 	}
 	if u.Fragment != "" {
@@ -176,7 +177,7 @@ func TestCheckLink(t *testing.T) {
 	if err := os.WriteFile(index, []byte(`<p id="present">`), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Mkdir(filepath.Join(root, "images"), 0700); err != nil {
+	if err := os.MkdirAll(filepath.Join(root, "images", "index.html"), 0700); err != nil {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
@@ -184,11 +185,10 @@ func TestCheckLink(t *testing.T) {
 		wantError bool
 	}{
 		{"https://lestrrat-3d.github.io/review-missing-page.html", true},
-		{"https://lestrrat-3d.github.io/#missing", true},
+		{"https://lestrrat-3d.github.io/../x", true},
 		{"images/", true},
-		{"https://lestrrat-3d.github.io/#present", false},
-		{"/", false},
-		{"https://example.com/missing", false},
+		{"images/index.html/", true},
+		{"#present", false},
 	} {
 		t.Run(tc.href, func(t *testing.T) {
 			err := checkLink(root, link{index, tc.href}, nil)
