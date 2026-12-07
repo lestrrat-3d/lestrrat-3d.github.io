@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -107,6 +108,9 @@ func checkLink(root string, l link, pages map[string]page) error {
 	}
 	target := l.source
 	if strings.HasPrefix(u.Path, "/") {
+		if cleaned := path.Clean("." + u.Path); cleaned == ".." || strings.HasPrefix(cleaned, "../") {
+			return fmt.Errorf("link escapes site root: %q", l.href)
+		}
 		target = filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(u.Path, "/")))
 	} else if u.Path != "" {
 		target = filepath.Join(filepath.Dir(l.source), filepath.FromSlash(u.Path))
@@ -172,7 +176,14 @@ func TestSite(t *testing.T) {
 }
 
 func TestCheckLink(t *testing.T) {
-	root := t.TempDir()
+	parent := t.TempDir()
+	root := filepath.Join(parent, "site")
+	if err := os.Mkdir(root, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(parent, "x"), nil, 0600); err != nil {
+		t.Fatal(err)
+	}
 	index := filepath.Join(root, "index.html")
 	if err := os.WriteFile(index, []byte(`<p id="present">`), 0600); err != nil {
 		t.Fatal(err)
@@ -186,6 +197,7 @@ func TestCheckLink(t *testing.T) {
 	}{
 		{"https://lestrrat-3d.github.io/review-missing-page.html", true},
 		{"https://lestrrat-3d.github.io/../x", true},
+		{"/../x", true},
 		{"images/", true},
 		{"images/index.html/", true},
 		{"#present", false},
