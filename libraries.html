@@ -20,11 +20,36 @@
   </div>
 </nav>
 <main id="main">
-<section class="wrap section">
+<div class="wrap page-layout">
+  <nav class="page-sidebar" aria-label="On this page">
+    <div class="sidebar-desktop">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#units-heading">units</a></li>
+        <li><a href="#r3-heading">r3</a></li>
+        <li><a href="#sketch-heading">sketch</a></li>
+        <li><a href="#solidlens-heading">solidlens</a></li>
+        <li><a href="#kinetograph-heading">kinetograph</a></li>
+        <li><a href="#step-heading">step</a></li>
+      </ul>
+    </div>
+    <details class="sidebar-mobile">
+      <summary>On this page</summary>
+      <ul>
+        <li><a href="#units-heading">units</a></li>
+        <li><a href="#r3-heading">r3</a></li>
+        <li><a href="#sketch-heading">sketch</a></li>
+        <li><a href="#solidlens-heading">solidlens</a></li>
+        <li><a href="#kinetograph-heading">kinetograph</a></li>
+        <li><a href="#step-heading">step</a></li>
+      </ul>
+    </details>
+  </nav>
+<section class="section">
   <h1>Libraries</h1>
   <article class="card" id="units">
     <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/units">units</a></h3>
+      <h3 id="units-heading" data-page-section><a href="https://github.com/lestrrat-3d/units">units</a></h3>
       <p class="tagline">Units of measure for Go.</p>
       <p>
         A <code>Value</code> is a magnitude paired with the unit it is expressed in. A
@@ -43,7 +68,7 @@ _, err = w.Convert(units.Degree)  // error: a length is not an angle</code></pre
 
   <article class="card" id="r3">
     <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/r3">r3</a></h3>
+      <h3 id="r3-heading" data-page-section><a href="https://github.com/lestrrat-3d/r3">r3</a></h3>
       <p class="tagline">Coordinate math for Euclidean 3-space.</p>
       <p>
         A <code>Vec</code> vector type, an orthonormal right-handed <code>Frame</code>
@@ -68,7 +93,7 @@ n := spin.ApplyDir(nrm)  // a DIRECTION: rotated only</code></pre>
            loading="lazy" width="640" height="200">
     </figure>
     <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/sketch">sketch</a></h3>
+      <h3 id="sketch-heading" data-page-section><a href="https://github.com/lestrrat-3d/sketch">sketch</a></h3>
       <p class="tagline">A headless parametric 2D sketch engine, in the spirit of Fusion's sketch environment.</p>
       <p>
         You build points, lines, circles, arcs, ellipses and splines in code, tie them
@@ -124,7 +149,7 @@ fmt.Println(&quot;DOF:&quot;, res.DOF, &quot;profiles:&quot;, len(s.Profiles()))
            loading="lazy" width="1440" height="810">
     </figure>
     <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/solidlens">solidlens</a></h3>
+      <h3 id="solidlens-heading" data-page-section><a href="https://github.com/lestrrat-3d/solidlens">solidlens</a></h3>
       <p class="tagline">A pure-Go headless raster renderer for triangle meshes.</p>
       <p>
         It loads STL, 3MF and OBJ files, or takes a <code>*decad.Mesh</code> directly, and
@@ -165,7 +190,7 @@ fmt.Println(&quot;DOF:&quot;, res.DOF, &quot;profiles:&quot;, len(s.Profiles()))
       </video>
     </figure>
     <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/kinetograph">kinetograph</a> <span class="badge">work in progress</span></h3>
+      <h3 id="kinetograph-heading" data-page-section><a href="https://github.com/lestrrat-3d/kinetograph">kinetograph</a> <span class="badge">work in progress</span></h3>
       <p class="tagline">Animate CAD bodies, cameras, and lights from Go.</p>
       <p>The site demo is six seconds at 640 × 480 and 15 fps. <a href="https://github.com/lestrrat-3d/kinetograph/blob/main/docs/images/hero.gif">Watch the GIF</a>.</p>
       <p>
@@ -184,7 +209,7 @@ ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp
 
   <article class="card" id="step">
     <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/step">step</a></h3>
+      <h3 id="step-heading" data-page-section><a href="https://github.com/lestrrat-3d/step">step</a></h3>
       <p class="tagline">Write ISO 10303-21 STEP files from Go.</p>
       <p>
         The root package writes Part 21 headers, entity records and values.
@@ -196,6 +221,7 @@ ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp
   </article>
 
 </section>
+</div>
 </main>
 </body>
 </html>

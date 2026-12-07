@@ -20,7 +20,26 @@
   </div>
 </nav>
 <main id="main">
-<section class="wrap section">
+<div class="wrap page-layout">
+  <nav class="page-sidebar" aria-label="On this page">
+    <div class="sidebar-desktop">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#decad-heading">decad</a></li>
+        <li><a href="#feature-gallery-heading">decad feature gallery</a></li>
+        <li><a href="#motion-gallery-heading">decad motion and collision gallery</a></li>
+      </ul>
+    </div>
+    <details class="sidebar-mobile">
+      <summary>On this page</summary>
+      <ul>
+        <li><a href="#decad-heading">decad</a></li>
+        <li><a href="#feature-gallery-heading">decad feature gallery</a></li>
+        <li><a href="#motion-gallery-heading">decad motion and collision gallery</a></li>
+      </ul>
+    </details>
+  </nav>
+<section class="section">
   <h1>Decad</h1>
   <article class="card card-wide" id="decad">
     <figure class="card-figure" style="--plate:#eaeff7">
@@ -33,7 +52,7 @@
       </picture>
     </figure>
     <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/decad">decad</a> <span class="badge">work in progress</span></h3>
+      <h3 id="decad-heading" data-page-section><a href="https://github.com/lestrrat-3d/decad">decad</a> <span class="badge">work in progress</span></h3>
       <p class="tagline">Deconstructed CAD: a headless CAD engine for Go.</p>
       <p>
         decad builds 3D bodies in Go from dimensioned profiles solved by
@@ -81,6 +100,7 @@ fmt.Println(vol.Value, vol.Exactness)
 report, err := doc.Verify(ctx)
 if err != nil { panic(err) }
 fmt.Println(report.Status, report.Passed())</code></pre>
+      <h2 id="feature-gallery-heading" data-page-section>decad feature gallery</h2>
       <div class="gallery feature-gallery" role="group" aria-label="decad feature gallery">
         <figure class="feature">
           <picture>
@@ -187,6 +207,7 @@ fmt.Println(report.Status, report.Passed())</code></pre>
           <figcaption><strong>Surface results</strong> leave a feature's swept walls as a sheet body.</figcaption>
         </figure>
       </div>
+      <h2 id="motion-gallery-heading" data-page-section>decad motion and collision gallery</h2>
       <div class="gallery feature-gallery" role="group" aria-label="decad motion and collision gallery">
         <figure class="feature">
           <picture>
@@ -229,6 +250,7 @@ fmt.Println(report.Status, report.Passed())</code></pre>
   </article>
 
 </section>
+</div>
 </main>
 </body>
 </html>
