@@ -46,7 +46,8 @@ func parsePage(name string, data string) (page, []string) {
 				}
 				p.ids[id] = true
 			}
-			if n.Data == "nav" {
+			class, _ := attr(n, "class")
+			if n.Data == "nav" && class == "site-nav" {
 				inNav = true
 				navCount++
 			}
@@ -93,6 +94,66 @@ func parsePage(name string, data string) (page, []string) {
 		problems = append(problems, fmt.Sprintf("got %d current pages", currentCount))
 	}
 	return p, problems
+}
+
+func checkSidebar(data string) []string {
+	doc, err := html.Parse(strings.NewReader(data))
+	if err != nil {
+		return []string{err.Error()}
+	}
+	var headings []string
+	var lists [][]string
+	var problems []string
+	var navs int
+	var walk func(*html.Node, bool, int)
+	walk = func(n *html.Node, inSidebar bool, list int) {
+		if n.Type == html.ElementNode {
+			class, _ := attr(n, "class")
+			if n.Data == "nav" && class == "page-sidebar" {
+				navs++
+				inSidebar = true
+				if label, _ := attr(n, "aria-label"); label != "On this page" {
+					problems = append(problems, "sidebar missing label")
+				}
+			}
+			if _, ok := attr(n, "data-page-section"); ok {
+				id, hasID := attr(n, "id")
+				if !hasID || len(n.Data) != 2 || n.Data[0] != 'h' || n.Data[1] < '1' || n.Data[1] > '6' {
+					problems = append(problems, "page section must be a heading with an id")
+				} else {
+					headings = append(headings, "#"+id)
+				}
+			}
+			if inSidebar && n.Data == "ul" {
+				lists = append(lists, nil)
+				list = len(lists) - 1
+			}
+			if inSidebar && n.Data == "a" {
+				href, ok := attr(n, "href")
+				if !ok || list < 0 {
+					problems = append(problems, "sidebar link missing list or href")
+				} else {
+					lists[list] = append(lists[list], href)
+				}
+			}
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			walk(c, inSidebar, list)
+		}
+	}
+	walk(doc, false, -1)
+	if navs == 0 && len(headings) == 0 {
+		return problems
+	}
+	if navs != 1 || len(lists) != 2 || len(headings) == 0 {
+		return append(problems, "expected one sidebar, two lists, and headings")
+	}
+	for _, list := range lists {
+		if !reflect.DeepEqual(list, headings) {
+			problems = append(problems, "sidebar links differ from section headings")
+		}
+	}
+	return problems
 }
 
 func checkLink(root string, l link, pages map[string]page) error {
@@ -159,6 +220,7 @@ func TestSite(t *testing.T) {
 			t.Fatal(err)
 		}
 		p, problems := parsePage(name, string(data))
+		problems = append(problems, checkSidebar(string(data))...)
 		for _, problem := range problems {
 			t.Errorf("%s: %s", name, problem)
 		}
@@ -216,9 +278,25 @@ func TestCheckLink(t *testing.T) {
 }
 
 func TestParsePageFindsErrors(t *testing.T) {
-	_, problems := parsePage("fixture.html", `<nav><a href="x">x</a></nav><img src="x"><p id="a"></p><p id="a"></p>`)
+	_, problems := parsePage("fixture.html", `<nav class="site-nav"><a href="x">x</a></nav><img src="x"><p id="a"></p><p id="a"></p>`)
 	if len(problems) != 3 {
 		t.Fatalf("got %d problems, want 3: %v", len(problems), problems)
+	}
+}
+
+func TestSidebarHeadingCheck(t *testing.T) {
+	valid := `<nav class="page-sidebar" aria-label="On this page"><ul><li><a href="#one">One</a></li></ul><ul><li><a href="#one">One</a></li></ul></nav><h2 id="one" data-page-section>One</h2>`
+	if got := checkSidebar(valid); len(got) != 0 {
+		t.Fatalf("valid sidebar: %v", got)
+	}
+	for _, input := range []string{
+		strings.Replace(valid, `id="one"`, `id="other"`, 1),
+		strings.Replace(valid, `<h2 id="one"`, `<p id="one"`, 1),
+		strings.Replace(valid, `href="#one"`, `href="#other"`, 1),
+	} {
+		if got := checkSidebar(input); len(got) == 0 {
+			t.Fatal("invalid sidebar passed")
+		}
 	}
 }
 
