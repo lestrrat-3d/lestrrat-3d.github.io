@@ -115,6 +115,9 @@ func checkLink(root string, l link, pages map[string]page) error {
 	} else if u.Path != "" {
 		target = filepath.Join(filepath.Dir(l.source), filepath.FromSlash(u.Path))
 	}
+	if rel, err := filepath.Rel(root, target); err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(os.PathSeparator)) {
+		return fmt.Errorf("link escapes site root: %q", l.href)
+	}
 	info, err := os.Stat(target)
 	if err != nil {
 		return fmt.Errorf("missing %q: %w", l.href, err)
@@ -198,6 +201,7 @@ func TestCheckLink(t *testing.T) {
 		{"https://lestrrat-3d.github.io/review-missing-page.html", true},
 		{"https://lestrrat-3d.github.io/../x", true},
 		{"/../x", true},
+		{"../x", true},
 		{"images/", true},
 		{"images/index.html/", true},
 		{"#present", false},
@@ -218,20 +222,25 @@ func TestParsePageFindsErrors(t *testing.T) {
 	}
 }
 
-func TestLegacyLibraryFragments(t *testing.T) {
+func TestLegacyFragments(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join("..", "..", "index.html"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	source := string(data)
-	for _, id := range []string{"units", "r3", "sketch", "solidlens", "kinetograph", "step"} {
-		t.Run(id, func(t *testing.T) {
-			fallback := fmt.Sprintf(`<p id="%s"><a href="libraries.html#%s">`, id, id)
+	for _, tc := range []struct{ id, page string }{
+		{"units", "libraries.html"}, {"r3", "libraries.html"}, {"sketch", "libraries.html"},
+		{"solidlens", "libraries.html"}, {"kinetograph", "libraries.html"}, {"step", "libraries.html"},
+		{"decad", "decad.html"}, {"decad-gallery", "gallery.html"},
+		{"gear-generator", "gallery.html"}, {"decad-viewer", "viewer.html"},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			fallback := fmt.Sprintf(`<p id="%s"><a href="%s#%s">`, tc.id, tc.page, tc.id)
 			if !strings.Contains(source, fallback) {
-				t.Errorf("missing fallback link to libraries.html#%s", id)
+				t.Errorf("missing fallback link to %s#%s", tc.page, tc.id)
 			}
-			if !strings.Contains(source, "'"+id+"'") {
-				t.Errorf("missing redirect for %s", id)
+			if !strings.Contains(source, "['"+tc.id+"', '"+tc.page+"']") {
+				t.Errorf("missing redirect for %s to %s", tc.id, tc.page)
 			}
 		})
 	}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer — lestrrat-3d</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="wrap site-nav-inner">
+    <a class="site-brand" href="index.html">lestrrat-3d</a>
+    <ul>
+      <li><a href="libraries.html">Libraries</a></li>
+      <li><a href="decad.html">Decad</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="viewer.html" aria-current="page">Viewer</a></li>
+    </ul>
+  </div>
+</nav>
+<main id="main">
+<section class="wrap section">
+  <h1>Viewer</h1>
+  <article class="card card-wide" id="decad-viewer">
+    <figure class="card-figure" style="--plate:#0d1935">
+      <img src="images/decad-viewer.png" alt="The offline decad viewer displaying a plate with a hole" loading="lazy" width="1200" height="800">
+    </figure>
+    <div class="card-body">
+      <h3><a href="https://github.com/lestrrat-3d/decad-viewer">decad-viewer</a></h3>
+      <p class="tagline">Inspect decad bodies in a browser.</p>
+      <p>Open local DCS files and STEP files written by decad, inspect sections and measurements, and explode assemblies. Nested STEP assemblies are refused. Display meshes use the sender's fixed facets; their measurements describe the displayed mesh.</p>
+      <p><a href="https://github.com/lestrrat-3d/decad-viewer#offline-single-file-viewer">Build the offline viewer</a> with Go using <code>go run ./cmd/decad-viewer-build</code>. The file needs WebGL2 and <code>DecompressionStream</code>; it starts empty and has no server startup bodies, sample scenes, or remote control.</p>
+      <p>SpaceMouse uses WebHID in Chromium and needs a secure context. Physical hardware has not been tested for this site; the viewer documentation says hardware use through <code>file://</code> has not been tested.</p>
+    </div>
+  </article>
+
+</section>
+</main>
+</body>
+</html>

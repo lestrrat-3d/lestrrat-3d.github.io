@@ -8,12 +8,18 @@
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230b1020'/><path d='M8 2.5 13 5.4v5.2L8 13.5 3 10.6V5.4z' fill='none' stroke='%235ad1e6' stroke-width='1.2'/><path d='M3 5.4 8 8.3l5-2.9M8 8.3v5.2' fill='none' stroke='%235ad1e6' stroke-width='1.2'/></svg>">
 <script>
-const libraryFragments = new Set(['units', 'r3', 'sketch', 'solidlens', 'kinetograph', 'step']);
-function forwardLibraryFragment() {
-  if (libraryFragments.has(location.hash.slice(1))) location.replace('libraries.html' + location.hash);
+const fragmentPages = new Map([
+  ['units', 'libraries.html'], ['r3', 'libraries.html'], ['sketch', 'libraries.html'],
+  ['solidlens', 'libraries.html'], ['kinetograph', 'libraries.html'], ['step', 'libraries.html'],
+  ['decad', 'decad.html'], ['decad-gallery', 'gallery.html'],
+  ['gear-generator', 'gallery.html'], ['decad-viewer', 'viewer.html']
+]);
+function forwardFragment() {
+  const page = fragmentPages.get(location.hash.slice(1));
+  if (page) location.replace(page + location.hash);
 }
-forwardLibraryFragment();
-addEventListener('hashchange', forwardLibraryFragment);
+forwardFragment();
+addEventListener('hashchange', forwardFragment);
 </script>
 </head>
 <body>
@@ -24,9 +30,9 @@ addEventListener('hashchange', forwardLibraryFragment);
     <a class="site-brand" href="index.html" aria-current="page">lestrrat-3d</a>
     <ul>
       <li><a href="libraries.html">Libraries</a></li>
-      <li><a href="index.html#decad">Decad</a></li>
-      <li><a href="index.html#decad-gallery">Gallery</a></li>
-      <li><a href="index.html#decad-viewer">Viewer</a></li>
+      <li><a href="decad.html">Decad</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="viewer.html">Viewer</a></li>
     </ul>
   </div>
 </nav>
@@ -98,7 +104,7 @@ addEventListener('hashchange', forwardLibraryFragment);
         the add-in in the CAD app to inspect the resulting body.
       </p>
       <p class="section-lede">
-        With <a href="libraries.html#sketch">sketch</a> and <a href="#decad">decad</a>, the
+        With <a href="libraries.html#sketch">sketch</a> and <a href="decad.html#decad">decad</a>, the
         agent writes dimensioned sketches and ordered features in Go, builds 3D
         bodies, and checks their measurements and fit as it revises the code.
         The same code and inputs rebuild the same model. The agent uses those
@@ -106,7 +112,7 @@ addEventListener('hashchange', forwardLibraryFragment);
         the app's result.
       </p>
       <p class="section-lede">
-        <a href="#decad">decad</a> exports bodies as STEP, STL or OBJ.
+        <a href="decad.html#decad">decad</a> exports bodies as STEP, STL or OBJ.
         <a href="libraries.html#solidlens">solidlens</a> renders its mesh directly
         to a PNG for visual inspection. To show an assembly moving or a part
         changing shape, <a href="libraries.html#kinetograph">kinetograph</a> animates decad
@@ -217,211 +223,7 @@ addEventListener('hashchange', forwardLibraryFragment);
 
   <p id="sketch"><a href="libraries.html#sketch">sketch</a></p>
 
-  <article class="card card-wide" id="decad">
-    <figure class="card-figure" style="--plate:#eaeff7">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)"
-                srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/hero.png">
-        <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/hero.gif"
-             alt="DECAD letters assemble on a navy plate, a light sweeps across them, and the letters lift away"
-             loading="lazy" width="900" height="506">
-      </picture>
-    </figure>
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/decad">decad</a> <span class="badge">work in progress</span></h3>
-      <p class="tagline">Deconstructed CAD: a headless CAD engine for Go.</p>
-      <p>
-        decad builds 3D bodies in Go from dimensioned profiles solved by
-        <a href="libraries.html#sketch">sketch</a> and ordered modeling features. An agent can
-        measure volume and centroid, tessellate the bodies, change a dimension
-        or feature, and run the construction again. The same code and inputs
-        rebuild the same model.
-      </p>
-      <p>
-        Its verification report can check body validity, interference, and requested
-        clearance or wall-thickness limits. After the model passes the requested
-        checks, the agent can translate those operations into a CAD add-in that
-        builds an editable, parametric part. The agent checks the CAD app's result too.
-      </p>
-      <p>
-        The public API is landing incrementally against an approved design, so what the
-        package exports today is the leading edge of a larger contract.
-      </p>
-      <ul class="features">
-        <li><strong>Build solids:</strong> extrude, revolve, sweep and loft solved profiles,
-          including profiles with exact spline walls.</li>
-        <li><strong>Refine bodies:</strong> round selected edges with fillets, cut chamfers
-          into edges or whole cap loops, and shell solids to a uniform wall thickness.</li>
-        <li><strong>Combine geometry:</strong> union, cut and intersect bodies with explicit Boolean operations.</li>
-        <li><strong>Work with surfaces:</strong> keep a feature's swept walls without its
-          closing faces to produce an open sheet body.</li>
-        <li><strong>Prove the result:</strong> inspect topology and physical quantities,
-          then check interference and clearance between bodies.</li>
-        <li><strong>Check moving parts:</strong> drive bodies along a revolute, prismatic or
-          linked joint path, including closed loops such as a four-bar, and get each interval
-          of the motion reported as clear, colliding or undecided. The <code>dynamics</code>
-          package simulates rigid bodies under gravity, impact and friction.</li>
-        <li><strong>Export bodies:</strong> write tessellated STL or OBJ meshes through
-          <a href="https://github.com/lestrrat-3d/decad#assemblies-and-export"><code>decad/export</code></a>.
-          STEP export keeps supported analytic faces and uses facets for other boundaries.</li>
-      </ul>
-      <p>The following continues the sketch example with a 100 × 60 mm profile and a 10 mm extrusion.</p>
-      <pre><code>doc := decad.New()
-body, err := decad.Extrude(doc, s, s.Profiles()[0],
-    decad.Distance{D: units.Millimeters(10), Dir: decad.Along}).Do(ctx)
-if err != nil { panic(err) }
-vol, err := body.Volume()
-if err != nil { panic(err) }
-fmt.Println(vol.Value, vol.Exactness)
-report, err := doc.Verify(ctx)
-if err != nil { panic(err) }
-fmt.Println(report.Status, report.Passed())</code></pre>
-      <div class="gallery feature-gallery" role="group" aria-label="decad feature gallery">
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/extrude.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/extrude.gif"
-                 alt="An L-shaped profile rises into an angle bracket" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Extrude</strong> sweeps a solved profile straight into a solid.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/revolve.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/revolve.gif"
-                 alt="A circular profile turns around an axis into a ring" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Revolve</strong> spins a profile about an axis.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/sweep.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/sweep.gif"
-                 alt="One square section rises, turns, extends, and turns again" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Sweep</strong> carries a profile along a tangent 3D path.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/loft.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/loft.gif"
-                 alt="A transition duct grows between two offset rectangles" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Loft</strong> joins profiles on different planes.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/freeform.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/freeform.gif"
-                 alt="Two curved spline edges form a leaf-shaped section before it rises into a solid" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Free-form profiles</strong> preserve and measure exact spline walls.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/fillet.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/fillet.gif"
-                 alt="A plate's four upright edges gradually round over" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Fillet</strong> rounds selected edges into tangent arcs.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/chamfer.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/chamfer.gif"
-                 alt="A plate's four upright edges become flat bevels" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Chamfer</strong> cuts selected edges back to a straight bevel.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/cap-chamfer.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/cap-chamfer.gif"
-                 alt="A plate's top rim gains a bevel" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Cap-loop chamfer</strong> bevels a whole rim in one operation.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/shell.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/shell.gif"
-                 alt="A shallow cavity widens into an open tray" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Shell</strong> hollows a solid to one wall thickness.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/boolean.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/boolean.gif"
-                 alt="Three fixed cylinders cut a central bore and two bolt holes into a box" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Union, Cut and Intersect</strong> combine bodies explicitly.</figcaption>
-        </figure>
-        <figure class="feature">
-          <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/verify.png"
-               alt="A round pin inside a larger bore with clearance all around" loading="lazy" width="1280" height="960">
-          <figcaption><strong>Verify</strong> checks the requested fit between bodies and can return an undecided result.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)"
-                    srcset="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/surface.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/features/surface.gif"
-                 alt="A curved open dish grows as its profile revolves" loading="lazy" width="480" height="360">
-          </picture>
-          <figcaption><strong>Surface results</strong> leave a feature's swept walls as a sheet body.</figcaption>
-        </figure>
-      </div>
-      <div class="gallery feature-gallery" role="group" aria-label="decad motion and collision gallery">
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="images/motion/arm.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/arm.gif"
-                 alt="A two-link arm on a base plate beside a stop block" loading="lazy" width="480" height="270">
-          </picture>
-          <figcaption><strong>Folding arm</strong> moves to the last pose the linkage check proves clear,
-            just short of the stop block.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="images/motion/rocker.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/rocker.gif"
-                 alt="A pinned four-bar linkage on a base plate beside a stop block" loading="lazy" width="480" height="270">
-          </picture>
-          <figcaption><strong>Crank-rocker</strong> shows the same check on a closed four-bar loop.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="images/motion/tumble.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/tumble.gif"
-                 alt="Boxes, a hexagonal prism, a wedge and a tetrahedron in a tray" loading="lazy" width="480" height="270">
-          </picture>
-          <figcaption><strong>Tumble</strong> drops spinning solids into a tray, where each one comes to
-            rest on a face.</figcaption>
-        </figure>
-        <figure class="feature">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="images/motion/parts-bin.png">
-            <img src="https://raw.githubusercontent.com/lestrrat-3d/decad/main/docs/images/motion/parts-bin.gif"
-                 alt="Five modeled parts and a cylinder in a tray" loading="lazy" width="480" height="270">
-          </picture>
-          <figcaption><strong>Parts bin</strong> drops five modeled parts to rest while a cylinder rolls
-            across the floor.</figcaption>
-        </figure>
-      </div>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">writes STEP, STL, OBJ</span><span class="chip">depends on sketch, r3, units</span></p>
-    </div>
-  </article>
+  <p id="decad"><a href="decad.html#decad">decad</a></p>
 
   <p id="solidlens"><a href="libraries.html#solidlens">solidlens</a></p>
 
@@ -433,76 +235,11 @@ fmt.Println(report.Status, report.Passed())</code></pre>
 <section class="wrap section">
   <h2>Built on the stack</h2>
 
-  <article class="card card-wide" id="decad-viewer">
-    <figure class="card-figure" style="--plate:#0d1935">
-      <img src="images/decad-viewer.png" alt="The offline decad viewer displaying a plate with a hole" loading="lazy" width="1200" height="800">
-    </figure>
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/decad-viewer">decad-viewer</a></h3>
-      <p class="tagline">Inspect decad bodies in a browser.</p>
-      <p>Open local DCS files and STEP files written by decad, inspect sections and measurements, and explode assemblies. Nested STEP assemblies are refused. Display meshes use the sender's fixed facets; their measurements describe the displayed mesh.</p>
-      <p><a href="https://github.com/lestrrat-3d/decad-viewer#offline-single-file-viewer">Build the offline viewer</a> with Go using <code>go run ./cmd/decad-viewer-build</code>. The file needs WebGL2 and <code>DecompressionStream</code>; it starts empty and has no server startup bodies, sample scenes, or remote control.</p>
-      <p>SpaceMouse uses WebHID in Chromium and needs a secure context. Physical hardware has not been tested for this site; the viewer documentation says hardware use through <code>file://</code> has not been tested.</p>
-    </div>
-  </article>
+  <p id="decad-viewer"><a href="viewer.html#decad-viewer">decad-viewer</a></p>
 
-  <article class="card card-wide" id="decad-gallery">
-    <figure class="card-figure" style="--plate:#eaeff7">
-      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/docs/images/gallery.png"
-           alt="DECAD GALLERY text surrounded by ornamental gears"
-           loading="lazy" width="1600" height="900">
-    </figure>
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/decad-gallery">decad gallery</a></h3>
-      <p class="tagline">Parametric 3D shapes, patterns, and assemblies built with decad.</p>
-      <p>
-        Each model is a solid body whose dimensions come from inputs such as tooth count,
-        thickness, and bore: spur, helical and herringbone gears, a cycloidal drive, and bevel
-        gear pairs. Every model ships a written specification and a step-by-step map from each
-        construction requirement to a <a href="libraries.html#sketch">sketch</a> or <a href="#decad">decad</a>
-        operation, with a geometry check at each boundary.
-      </p>
-      <p>The <a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models">model index</a> lists build status. The planetary gearbox and one-way clutch have been built and tested; the torsion spring and hip-roof corner below are CAD renders marked “Not built yet.”</p>
-      <div class="gallery feature-gallery" role="group" aria-label="Gallery model examples">
-        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/planetarygearbox/images/index.png" alt="Cut-open two-stage planetary gearbox" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/planetarygearbox">Planetary gearbox</a> · Built</figcaption></figure>
-        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/onewayclutch/images/index.png" alt="One-way clutch cut open to show pawls and ring teeth" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/onewayclutch">One-way clutch</a> · Built</figcaption></figure>
-        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/torsionspring/images/index.png" alt="Round-wire coil with two straight legs" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/torsionspring">Torsion spring</a> · Not built yet</figcaption></figure>
-        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/yosemunecross/images/index.png" alt="Timber hip roof with cross-shaped eaves beams" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/yosemunecross">Hip-roof corner</a> · Not built yet</figcaption></figure>
-      </div>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">depends on decad</span></p>
-    </div>
-  </article>
+  <p id="decad-gallery"><a href="gallery.html#decad-gallery">decad-gallery</a></p>
 
-  <article class="card card-wide" id="gear-generator">
-    <figure class="card-figure card-figure-row" style="--plate:#eff5f9">
-      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/spurgear/images/hero.png"
-           alt="A blue spur gear with a central bore, teeth running straight across the rim" loading="lazy">
-      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/helicalgear/images/hero.png"
-           alt="A blue helical gear, its teeth slanting evenly around the rim" loading="lazy">
-      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/herringbonegear/images/hero.png"
-           alt="A blue herringbone gear, its teeth meeting in a chevron at mid-height" loading="lazy">
-      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/bevelgear/images/hero.png"
-           alt="Two bevel gear pairs: a blue spiral-tooth pair and an orange straight-tooth pair, each meshing at a right angle" loading="lazy">
-      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/cycloidal/images/hero.png"
-           alt="A cycloidal drive laid out in parts: a gray ring housing, two blue lobed discs, an orange eccentric cam, and a green output plate on six pins" loading="lazy">
-    </figure>
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/fusion360-gear-generator">fusion360-gear-generator</a> <span class="badge">work in progress</span></h3>
-      <p class="tagline">Yet another gear generator for Fusion 360 — this one leaves fully constrained sketches behind.</p>
-      <p>
-        Spur, helical, herringbone and bevel gears, plus a cycloidal drive that builds its
-        lobed discs, eccentric cam, ring housing and output plate as separate sub-components.
-        Gears can be placed on any plane, surface or point pair, and the sketches come out
-        fully constrained, so moving or editing a generated gear behaves.
-      </p>
-      <p>
-        The add-in translates the models in <a href="#decad-gallery">decad gallery</a>,
-        and those images are renders of the same models.
-      </p>
-      <p><a href="https://github.com/lestrrat-3d/fusion-addins#install-an-add-in">fusion-addins</a> lists generated Fusion add-ins and installation instructions.</p>
-      <p class="meta"><span class="chip chip-py">Python</span><span class="chip">Fusion 360 add-in</span></p>
-    </div>
-  </article>
+  <p id="gear-generator"><a href="gallery.html#gear-generator">gear-generator</a></p>
 
 </section>
 
