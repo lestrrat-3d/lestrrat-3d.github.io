@@ -7,6 +7,14 @@
 <meta name="description" content="Go tools for repeatable CAD models: dimensioned sketches, 3D modeling, geometry checks, STEP, STL and OBJ export, rendering, and animation.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230b1020'/><path d='M8 2.5 13 5.4v5.2L8 13.5 3 10.6V5.4z' fill='none' stroke='%235ad1e6' stroke-width='1.2'/><path d='M3 5.4 8 8.3l5-2.9M8 8.3v5.2' fill='none' stroke='%235ad1e6' stroke-width='1.2'/></svg>">
+<script>
+const libraryFragments = new Set(['units', 'r3', 'sketch', 'solidlens', 'kinetograph', 'step']);
+function forwardLibraryFragment() {
+  if (libraryFragments.has(location.hash.slice(1))) location.replace('libraries.html' + location.hash);
+}
+forwardLibraryFragment();
+addEventListener('hashchange', forwardLibraryFragment);
+</script>
 </head>
 <body>
 
@@ -15,10 +23,10 @@
   <div class="wrap site-nav-inner">
     <a class="site-brand" href="index.html" aria-current="page">lestrrat-3d</a>
     <ul>
-      <li><a href="#stack">Libraries</a></li>
-      <li><a href="#decad">Decad</a></li>
-      <li><a href="#decad-gallery">Gallery</a></li>
-      <li><a href="#decad-viewer">Viewer</a></li>
+      <li><a href="libraries.html">Libraries</a></li>
+      <li><a href="index.html#decad">Decad</a></li>
+      <li><a href="index.html#decad-gallery">Gallery</a></li>
+      <li><a href="index.html#decad-viewer">Viewer</a></li>
     </ul>
   </div>
 </nav>
@@ -90,7 +98,7 @@
         the add-in in the CAD app to inspect the resulting body.
       </p>
       <p class="section-lede">
-        With <a href="#sketch">sketch</a> and <a href="#decad">decad</a>, the
+        With <a href="libraries.html#sketch">sketch</a> and <a href="#decad">decad</a>, the
         agent writes dimensioned sketches and ordered features in Go, builds 3D
         bodies, and checks their measurements and fit as it revises the code.
         The same code and inputs rebuild the same model. The agent uses those
@@ -99,9 +107,9 @@
       </p>
       <p class="section-lede">
         <a href="#decad">decad</a> exports bodies as STEP, STL or OBJ.
-        <a href="#solidlens">solidlens</a> renders its mesh directly
+        <a href="libraries.html#solidlens">solidlens</a> renders its mesh directly
         to a PNG for visual inspection. To show an assembly moving or a part
-        changing shape, <a href="#kinetograph">kinetograph</a> animates decad
+        changing shape, <a href="libraries.html#kinetograph">kinetograph</a> animates decad
         bodies and uses solidlens to render numbered PNG frames.
       </p>
     </div>
@@ -203,100 +211,11 @@
 <section class="wrap section">
   <h2>Libraries</h2>
 
-  <article class="card" id="units">
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/units">units</a></h3>
-      <p class="tagline">Units of measure for Go.</p>
-      <p>
-        A <code>Value</code> is a magnitude paired with the unit it is expressed in. A
-        <code>Kind</code> is a vector of exponents over length, mass, angle, time and temperature, so kinds
-        compose: multiply two lengths and you get an area, divide mass by volume and you
-        get a density. Asking for a length in degrees returns an error rather than a
-        silent reinterpretation, which is how the classic CAD-API trap — <code>2</code>
-        quietly meaning 2 radians — stops happening.
-      </p>
-      <pre><code>w := units.Millimeters(100)
-in, err := w.In(units.Inch)       // 3.937...
-_, err = w.Convert(units.Degree)  // error: a length is not an angle</code></pre>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">standard library only</span></p>
-    </div>
-  </article>
+  <p id="units"><a href="libraries.html#units">units</a></p>
 
-  <article class="card" id="r3">
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/r3">r3</a></h3>
-      <p class="tagline">Coordinate math for Euclidean 3-space.</p>
-      <p>
-        A <code>Vec</code> vector type, an orthonormal right-handed <code>Frame</code>
-        that carries the transform between a plane's local <code>(u, v, w)</code>
-        coordinates and world <code>(x, y, z)</code>, and a <code>Transform</code> for
-        rigid motion of the space itself. Angles are typed, so no bare radians cross an
-        API boundary. Points translate and directions do not.
-      </p>
-      <pre><code>spin, err := r3.RotationAround(
-    r3.NewVec(10, 0, 0), r3.NewVec(0, 0, 1), units.Degrees(30),
-)
-p := spin.Apply(pt)      // a POINT: rotated, then moved
-n := spin.ApplyDir(nrm)  // a DIRECTION: rotated only</code></pre>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">depends on units</span></p>
-    </div>
-  </article>
+  <p id="r3"><a href="libraries.html#r3">r3</a></p>
 
-  <article class="card card-wide" id="sketch">
-    <figure class="card-figure card-figure-contain" style="--plate:#ffffff">
-      <img src="https://raw.githubusercontent.com/lestrrat-3d/sketch/main/docs/images/banner.svg"
-           alt="The word 'sketch' in outlined letters over a CAD grid and frame, above the tagline 'A headless parametric 2D sketch engine'"
-           loading="lazy" width="640" height="200">
-    </figure>
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/sketch">sketch</a></h3>
-      <p class="tagline">A headless parametric 2D sketch engine, in the spirit of Fusion's sketch environment.</p>
-      <p>
-        You build points, lines, circles, arcs, ellipses and splines in code, tie them
-        together with geometric and dimensional constraints, and a Levenberg–Marquardt
-        solver moves the geometry until every constraint holds at once. Dimensions are
-        ordinary editable values, so changing one and re-solving updates the sketch.
-      </p>
-      <ul class="features">
-        <li>A Fusion-like constraint set: coincidence, tangency, parallel, perpendicular, symmetry, equality and more.</li>
-        <li>Degrees-of-freedom and redundancy analysis, conflict detection, and a multi-solution ambiguity probe.</li>
-        <li>Trim, extend, break, fillet, chamfer, mirror, pattern and offset on committed geometry, including arcs and circles and offset chains of lines and arcs.</li>
-        <li>Closed-region profile detection with exact areas and hole nesting.</li>
-        <li>Export to SVG and PNG — optionally annotated with dimensions and constraint glyphs — plus DXF R12 and lossless JSON.</li>
-      </ul>
-      <pre><code>w := sketch.NewWorld()
-s, err := w.CreateSketch(w.XY())
-if err != nil { panic(err) }
-a, b := s.CreatePoint(0, 0), s.CreatePoint(80, 0)
-c, d := s.CreatePoint(80, 60), s.CreatePoint(0, 60)
-ab, bc := s.CreateLine(a, b), s.CreateLine(b, c)
-dc, ad := s.CreateLine(d, c), s.CreateLine(a, d)
-s.Fix(a)
-s.AddConstraint(sketch.NewHorizontal(ab), sketch.NewHorizontal(dc),
-    sketch.NewVertical(bc), sketch.NewVertical(ad))
-width := sketch.NewDistance(a, b, 80)
-s.AddConstraint(width, sketch.NewDistance(a, d, 60))
-res, err := s.Solve(ctx)
-if err != nil { panic(err) }
-fmt.Println(&quot;DOF:&quot;, res.DOF)
-width.Set(100)
-res, err = s.Solve(ctx)
-if err != nil { panic(err) }
-fmt.Println(&quot;DOF:&quot;, res.DOF, &quot;profiles:&quot;, len(s.Profiles()))</code></pre>
-      <figure class="gallery" aria-label="sketch examples">
-        <img src="https://raw.githubusercontent.com/lestrrat-3d/sketch/main/docs/images/quickstart.svg"
-             alt="A grounded rectangle with width and height dimensions and constraint markers"
-             loading="lazy" width="560" height="427">
-        <img src="https://raw.githubusercontent.com/lestrrat-3d/sketch/main/docs/images/profiles.svg"
-             alt="A filled rectangular profile with a circular hole on a CAD grid"
-             loading="lazy" width="560" height="427">
-        <img src="https://raw.githubusercontent.com/lestrrat-3d/sketch/main/docs/images/fillet-after.svg"
-             alt="A rectangle with its upper-right corner rounded by a fillet"
-             loading="lazy" width="560" height="427">
-      </figure>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">depends on r3, units</span></p>
-    </div>
-  </article>
+  <p id="sketch"><a href="libraries.html#sketch">sketch</a></p>
 
   <article class="card card-wide" id="decad">
     <figure class="card-figure" style="--plate:#eaeff7">
@@ -313,7 +232,7 @@ fmt.Println(&quot;DOF:&quot;, res.DOF, &quot;profiles:&quot;, len(s.Profiles()))
       <p class="tagline">Deconstructed CAD: a headless CAD engine for Go.</p>
       <p>
         decad builds 3D bodies in Go from dimensioned profiles solved by
-        <a href="#sketch">sketch</a> and ordered modeling features. An agent can
+        <a href="libraries.html#sketch">sketch</a> and ordered modeling features. An agent can
         measure volume and centroid, tessellate the bodies, change a dimension
         or feature, and run the construction again. The same code and inputs
         rebuild the same model.
@@ -504,83 +423,11 @@ fmt.Println(report.Status, report.Passed())</code></pre>
     </div>
   </article>
 
-  <article class="card card-wide" id="solidlens">
-    <figure class="card-figure" style="--plate:#0d1935">
-      <img src="https://raw.githubusercontent.com/lestrrat-3d/solidlens/main/docs/images/hero.png"
-           alt="The word solidlens in white voxel letters above a floating voxel island with a house, a stone tower, pine trees, a footbridge and a waterfall, on a deep navy background"
-           loading="lazy" width="1440" height="810">
-    </figure>
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/solidlens">solidlens</a></h3>
-      <p class="tagline">A pure-Go headless raster renderer for triangle meshes.</p>
-      <p>
-        It loads STL, 3MF and OBJ files, or takes a <code>*decad.Mesh</code> directly, and
-        renders a configured scene to an <code>image.RGBA</code> or a PNG stream. The scene
-        owns the camera, materials, directional and point lights and background; the
-        renderer owns only the output size, so independent scenes render concurrently.
-      </p>
-      <p>
-        Edge drawing follows the geometry rather than the tessellation: a line appears on a
-        border, on a silhouette, or where two faces meet above the crease angle, so a curved
-        surface keeps its outline instead of turning into a grid of facets.
-      </p>
-      <figure class="gallery">
-        <img src="https://raw.githubusercontent.com/lestrrat-3d/solidlens/main/docs/images/mechanical.png"
-             alt="A cyan wheel with raised spokes beside a gold faceted cylinder and dome" loading="lazy">
-        <img src="https://raw.githubusercontent.com/lestrrat-3d/solidlens/main/docs/images/forms.png"
-             alt="A pink sphere, green block, and blue faceted cone" loading="lazy">
-      </figure>
-      <figure class="gallery">
-        <img src="https://raw.githubusercontent.com/lestrrat-3d/solidlens/main/docs/images/depth-of-field-sharp.png"
-             alt="Six spheres receding from the camera, all sharp" loading="lazy">
-        <img src="https://raw.githubusercontent.com/lestrrat-3d/solidlens/main/docs/images/depth-of-field-bokeh.png"
-             alt="The same spheres with the middle sphere sharp and the near and far spheres blurred" loading="lazy">
-        <figcaption><a href="https://github.com/lestrrat-3d/solidlens#depth-of-field">Depth of field</a> keeps the middle sphere sharp while blurring spheres nearer and farther away.</figcaption>
-      </figure>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">reads STL, 3MF, OBJ</span></p>
-    </div>
-  </article>
+  <p id="solidlens"><a href="libraries.html#solidlens">solidlens</a></p>
 
-  <article class="card card-wide" id="kinetograph">
-    <figure class="card-figure" style="--plate:#d1dbe9">
-      <video controls loop playsinline preload="none" poster="kinetograph-poster.png"
-             aria-label="Two pins drop into a drilled plate as a ring rises and turns, while the camera circles the assembly"
-             width="640" height="480">
-        <source src="kinetograph-demo.webm" type="video/webm">
-        <source src="kinetograph-demo.mp4" type="video/mp4">
-        <a href="https://github.com/lestrrat-3d/kinetograph/blob/main/docs/images/hero.gif">Watch the animation</a>
-      </video>
-    </figure>
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/kinetograph">kinetograph</a> <span class="badge">work in progress</span></h3>
-      <p class="tagline">Animate CAD bodies, cameras, and lights from Go.</p>
-      <p>The site demo is six seconds at 640 × 480 and 15 fps. <a href="https://github.com/lestrrat-3d/kinetograph/blob/main/docs/images/hero.gif">Watch the GIF</a>.</p>
-      <p>
-        Kinetograph places <a href="#decad">decad</a> bodies on a joint rig and changes
-        their positions over time. Keyframed channels control rotations, slides, camera
-        motion, lighting, opacity, and parametric changes to a body's shape.
-        <a href="#solidlens">solidlens</a> renders each frame to a numbered PNG;
-        ffmpeg can turn the frames into a video.
-      </p>
-      <pre><code>cd _clips/demo &amp;&amp; go run . -out out
-ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp4</code></pre>
-      <p>The <a href="https://github.com/lestrrat-3d/kinetograph/tree/main/_clips/demo">source recipe</a> defaults to 4.5 seconds at 960 × 720 and 24 fps.</p>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">renders PNG sequences</span></p>
-    </div>
-  </article>
+  <p id="kinetograph"><a href="libraries.html#kinetograph">kinetograph</a></p>
 
-  <article class="card" id="step">
-    <div class="card-body">
-      <h3><a href="https://github.com/lestrrat-3d/step">step</a></h3>
-      <p class="tagline">Write ISO 10303-21 STEP files from Go.</p>
-      <p>
-        The root package writes Part 21 headers, entity records and values.
-        The <code>ap214</code> package provides constructors for selected
-        <code>AUTOMOTIVE_DESIGN</code> records.
-      </p>
-      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">STEP Part 21 and AP214</span></p>
-    </div>
-  </article>
+  <p id="step"><a href="libraries.html#step">step</a></p>
 </section>
 
 <section class="wrap section">
@@ -612,7 +459,7 @@ ffmpeg -framerate 24 -i out/frame_%06d.png -c:v libx264 -pix_fmt yuv420p demo.mp
         Each model is a solid body whose dimensions come from inputs such as tooth count,
         thickness, and bore: spur, helical and herringbone gears, a cycloidal drive, and bevel
         gear pairs. Every model ships a written specification and a step-by-step map from each
-        construction requirement to a <a href="#sketch">sketch</a> or <a href="#decad">decad</a>
+        construction requirement to a <a href="libraries.html#sketch">sketch</a> or <a href="#decad">decad</a>
         operation, with a geometry check at each boundary.
       </p>
       <p>The <a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models">model index</a> lists build status. The planetary gearbox and one-way clutch have been built and tested; the torsion spring and hip-roof corner below are CAD renders marked “Not built yet.”</p>

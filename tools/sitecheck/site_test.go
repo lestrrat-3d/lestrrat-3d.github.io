@@ -205,3 +205,22 @@ func TestParsePageFindsErrors(t *testing.T) {
 		t.Fatalf("got %d problems, want 3: %v", len(problems), problems)
 	}
 }
+
+func TestLegacyLibraryFragments(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := string(data)
+	for _, id := range []string{"units", "r3", "sketch", "solidlens", "kinetograph", "step"} {
+		t.Run(id, func(t *testing.T) {
+			fallback := fmt.Sprintf(`<p id="%s"><a href="libraries.html#%s">`, id, id)
+			if !strings.Contains(source, fallback) {
+				t.Errorf("missing fallback link to libraries.html#%s", id)
+			}
+			if !strings.Contains(source, "'"+id+"'") {
+				t.Errorf("missing redirect for %s", id)
+			}
+		})
+	}
+}
