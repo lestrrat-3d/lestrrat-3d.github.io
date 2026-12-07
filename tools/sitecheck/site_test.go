@@ -218,20 +218,25 @@ func TestParsePageFindsErrors(t *testing.T) {
 	}
 }
 
-func TestLegacyLibraryFragments(t *testing.T) {
+func TestLegacyFragments(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join("..", "..", "index.html"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	source := string(data)
-	for _, id := range []string{"units", "r3", "sketch", "solidlens", "kinetograph", "step"} {
-		t.Run(id, func(t *testing.T) {
-			fallback := fmt.Sprintf(`<p id="%s"><a href="libraries.html#%s">`, id, id)
+	for _, tc := range []struct{ id, page string }{
+		{"units", "libraries.html"}, {"r3", "libraries.html"}, {"sketch", "libraries.html"},
+		{"solidlens", "libraries.html"}, {"kinetograph", "libraries.html"}, {"step", "libraries.html"},
+		{"decad", "decad.html"}, {"decad-gallery", "gallery.html"},
+		{"gear-generator", "gallery.html"}, {"decad-viewer", "viewer.html"},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			fallback := fmt.Sprintf(`<p id="%s"><a href="%s#%s">`, tc.id, tc.page, tc.id)
 			if !strings.Contains(source, fallback) {
-				t.Errorf("missing fallback link to libraries.html#%s", id)
+				t.Errorf("missing fallback link to %s#%s", tc.page, tc.id)
 			}
-			if !strings.Contains(source, "'"+id+"'") {
-				t.Errorf("missing redirect for %s", id)
+			if !strings.Contains(source, "['"+tc.id+"', '"+tc.page+"']") {
+				t.Errorf("missing redirect for %s to %s", tc.id, tc.page)
 			}
 		})
 	}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery — lestrrat-3d</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="wrap site-nav-inner">
+    <a class="site-brand" href="index.html">lestrrat-3d</a>
+    <ul>
+      <li><a href="libraries.html">Libraries</a></li>
+      <li><a href="decad.html">Decad</a></li>
+      <li><a href="gallery.html" aria-current="page">Gallery</a></li>
+      <li><a href="viewer.html">Viewer</a></li>
+    </ul>
+  </div>
+</nav>
+<main id="main">
+<section class="wrap section">
+  <h1>Gallery</h1>
+  <article class="card card-wide" id="decad-gallery">
+    <figure class="card-figure" style="--plate:#eaeff7">
+      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/docs/images/gallery.png"
+           alt="DECAD GALLERY text surrounded by ornamental gears"
+           loading="lazy" width="1600" height="900">
+    </figure>
+    <div class="card-body">
+      <h3><a href="https://github.com/lestrrat-3d/decad-gallery">decad gallery</a></h3>
+      <p class="tagline">Parametric 3D shapes, patterns, and assemblies built with decad.</p>
+      <p>
+        Each model is a solid body whose dimensions come from inputs such as tooth count,
+        thickness, and bore: spur, helical and herringbone gears, a cycloidal drive, and bevel
+        gear pairs. Every model ships a written specification and a step-by-step map from each
+        construction requirement to a <a href="libraries.html#sketch">sketch</a> or <a href="decad.html#decad">decad</a>
+        operation, with a geometry check at each boundary.
+      </p>
+      <p>The <a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models">model index</a> lists build status. The planetary gearbox and one-way clutch have been built and tested; the torsion spring and hip-roof corner below are CAD renders marked “Not built yet.”</p>
+      <div class="gallery feature-gallery" role="group" aria-label="Gallery model examples">
+        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/planetarygearbox/images/index.png" alt="Cut-open two-stage planetary gearbox" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/planetarygearbox">Planetary gearbox</a> · Built</figcaption></figure>
+        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/onewayclutch/images/index.png" alt="One-way clutch cut open to show pawls and ring teeth" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/onewayclutch">One-way clutch</a> · Built</figcaption></figure>
+        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/torsionspring/images/index.png" alt="Round-wire coil with two straight legs" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/torsionspring">Torsion spring</a> · Not built yet</figcaption></figure>
+        <figure class="feature"><img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/yosemunecross/images/index.png" alt="Timber hip roof with cross-shaped eaves beams" loading="lazy"><figcaption><a href="https://github.com/lestrrat-3d/decad-gallery/tree/main/models/yosemunecross">Hip-roof corner</a> · Not built yet</figcaption></figure>
+      </div>
+      <p class="meta"><span class="chip chip-go">Go</span><span class="chip">depends on decad</span></p>
+    </div>
+  </article>
+
+  <article class="card card-wide" id="gear-generator">
+    <figure class="card-figure card-figure-row" style="--plate:#eff5f9">
+      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/spurgear/images/hero.png"
+           alt="A blue spur gear with a central bore, teeth running straight across the rim" loading="lazy">
+      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/helicalgear/images/hero.png"
+           alt="A blue helical gear, its teeth slanting evenly around the rim" loading="lazy">
+      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/herringbonegear/images/hero.png"
+           alt="A blue herringbone gear, its teeth meeting in a chevron at mid-height" loading="lazy">
+      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/bevelgear/images/hero.png"
+           alt="Two bevel gear pairs: a blue spiral-tooth pair and an orange straight-tooth pair, each meshing at a right angle" loading="lazy">
+      <img src="https://raw.githubusercontent.com/lestrrat-3d/decad-gallery/main/models/cycloidal/images/hero.png"
+           alt="A cycloidal drive laid out in parts: a gray ring housing, two blue lobed discs, an orange eccentric cam, and a green output plate on six pins" loading="lazy">
+    </figure>
+    <div class="card-body">
+      <h3><a href="https://github.com/lestrrat-3d/fusion360-gear-generator">fusion360-gear-generator</a> <span class="badge">work in progress</span></h3>
+      <p class="tagline">Yet another gear generator for Fusion 360 — this one leaves fully constrained sketches behind.</p>
+      <p>
+        Spur, helical, herringbone and bevel gears, plus a cycloidal drive that builds its
+        lobed discs, eccentric cam, ring housing and output plate as separate sub-components.
+        Gears can be placed on any plane, surface or point pair, and the sketches come out
+        fully constrained, so moving or editing a generated gear behaves.
+      </p>
+      <p>
+        The add-in translates the models in <a href="gallery.html#decad-gallery">decad gallery</a>,
+        and those images are renders of the same models.
+      </p>
+      <p><a href="https://github.com/lestrrat-3d/fusion-addins#install-an-add-in">fusion-addins</a> lists generated Fusion add-ins and installation instructions.</p>
+      <p class="meta"><span class="chip chip-py">Python</span><span class="chip">Fusion 360 add-in</span></p>
+    </div>
+  </article>
+
+</section>
+</main>
+</body>
+</html>
